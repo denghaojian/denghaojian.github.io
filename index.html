@@ -99,6 +99,15 @@ section{padding:34px 0;border-bottom:1px solid var(--line)}
 .honors li::before{content:"▸";color:var(--accent);position:absolute;left:0}
 
 .contact-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px}
+.appreciate{display:flex;align-items:center;gap:16px;margin-top:18px;padding:18px 22px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.appreciate .ap-text{flex:1}
+.appreciate .ap-title{font-size:15px;font-weight:600}
+.appreciate .ap-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.like-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;font-size:14px;cursor:pointer;transition:.18s;white-space:nowrap}
+.like-btn:hover:not(:disabled){background:#154a8f}
+.like-btn:disabled{cursor:default;background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft)}
+.like-btn .cnt{font-family:var(--serif);font-weight:700;border-left:1px solid rgba(255,255,255,.45);padding-left:9px;margin-left:2px}
+.like-btn:disabled .cnt{border-left-color:#b9cde6}
 footer{padding:26px 0 10px;font-size:13px;color:var(--muted);text-align:center}
 
 @media(max-width:900px){
@@ -270,6 +279,16 @@ footer{padding:26px 0 10px;font-size:13px;color:var(--muted);text-align:center}
         <p>欢迎学术交流与合作！</p>
         <p>📧 <a href="mailto:denghj9@alumni.sysu.edu.cn">denghj9@alumni.sysu.edu.cn</a></p>
       </div>
+
+      <div class="appreciate">
+        <div class="ap-text">
+          <div class="ap-title">觉得我的研究有意思？</div>
+          <div class="ap-sub">点个赞鼓励一下，感谢你的关注 👍</div>
+        </div>
+        <button class="like-btn" id="likeBtn" type="button" title="点赞">
+          <span id="likeLabel">♡ 点赞</span><span class="cnt" id="likeCount">–</span>
+        </button>
+      </div>
     </section>
 
     <footer>
@@ -277,5 +296,46 @@ footer{padding:26px 0 10px;font-size:13px;color:var(--muted);text-align:center}
     </footer>
   </main>
 </div>
+<script>
+(function(){
+  var NS='denghaojian-homepage', KEY='likes';
+  var BASE='https://abacus.jasoncameron.dev';
+  var LS='djh_liked_v1';
+  var btn=document.getElementById('likeBtn');
+  var label=document.getElementById('likeLabel');
+  var count=document.getElementById('likeCount');
+  var liked=false;
+  try{liked=localStorage.getItem(LS)==='1';}catch(e){}
+
+  function render(n){
+    if(count) count.textContent = (typeof n==='number' ? n : '–');
+    if(liked && btn){ btn.disabled=true; label.textContent='✓ 已点赞'; }
+  }
+
+  // 读取数量（不增加）
+  fetch(BASE+'/get/'+NS+'/'+KEY)
+    .then(function(r){ return r.ok ? r.json() : {value:0}; })
+    .then(function(d){ render(d.value); })
+    .catch(function(){ render('–'); });
+
+  btn.addEventListener('click', function(){
+    if(liked) return;
+    btn.disabled=true;
+    label.textContent='点赞中…';
+    fetch(BASE+'/hit/'+NS+'/'+KEY)
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        liked=true;
+        try{localStorage.setItem(LS,'1');}catch(e){}
+        render(d.value);
+      })
+      .catch(function(){
+        btn.disabled=false;
+        label.textContent='♡ 点赞';
+        alert('点赞失败，请稍后再试');
+      });
+  });
+})();
+</script>
 </body>
 </html>
