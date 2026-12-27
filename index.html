@@ -110,6 +110,8 @@ section{padding:34px 0;border-bottom:1px solid var(--line)}
 .like-btn .cnt{font-family:var(--serif);font-weight:700;border-left:1px solid rgba(255,255,255,.45);padding-left:9px;margin-left:2px}
 .like-btn:disabled .cnt{border-left-color:#b9cde6}
 footer{padding:26px 0 10px;font-size:13px;color:var(--muted);text-align:center}
+footer .view-stat{display:inline-block;margin-top:8px;padding:4px 12px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+footer .view-stat b{font-family:var(--serif);color:var(--accent)}
 
 @media(max-width:900px){
   .layout{grid-template-columns:1fr;gap:24px}
@@ -295,6 +297,7 @@ footer{padding:26px 0 10px;font-size:13px;color:var(--muted);text-align:center}
 
     <footer>
       © 2026 Haojian Deng 邓昊键 · Built with plain HTML · Inspired by AcademicPages
+      <div class="view-stat">👁 浏览量：<b id="viewCount">–</b></div>
     </footer>
   </main>
 </div>
@@ -308,6 +311,13 @@ footer{padding:26px 0 10px;font-size:13px;color:var(--muted);text-align:center}
   var count=document.getElementById('likeCount');
   var liked=false;
   try{liked=localStorage.getItem(LS)==='1';}catch(e){}
+
+  // 浏览量：每次打开页面 +1
+  var viewCount=document.getElementById('viewCount');
+  fetch(BASE+'/hit/'+NS+'/views')
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ if(viewCount) viewCount.textContent = (d && typeof d.value==='number') ? d.value : '–'; })
+    .catch(function(){ if(viewCount) viewCount.textContent='–'; });
 
   function render(n){
     if(count) count.textContent = (typeof n==='number' ? n : '–');
